@@ -48,6 +48,7 @@ function initSchema(db) {
 }
 
 function resetDB() {
+  getDB(); // ensure db is initialized
   if (db) {
     db.exec(`
       DROP TABLE IF EXISTS transactions;

@@ -34,7 +34,16 @@ function updateUser(id, fields) {
 
   const setClause = updates.map(([k]) => `${k} = ?`).join(', ');
   const values = updates.map(([, v]) => v);
-  db.prepare(`UPDATE users SET ${setClause} WHERE id = ?`).run(...values, id);
+  try {
+    db.prepare(`UPDATE users SET ${setClause} WHERE id = ?`).run(...values, id);
+  } catch (err) {
+    if (err.message && err.message.includes('UNIQUE constraint failed')) {
+      const error = new Error('Email already in use');
+      error.status = 400;
+      throw error;
+    }
+    throw err;
+  }
   return getUserById(id);
 }
 

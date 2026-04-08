@@ -48,9 +48,11 @@ function updateTransaction(id, fields) {
 
   const setClause = updates.map(([k]) => `${k} = ?`).join(', ');
   const values = updates.map(([, v]) => v);
-  db.prepare(
+  const result = db.prepare(
     `UPDATE transactions SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL`
   ).run(...values, id);
+
+  if (result.changes === 0) return null;
   return getTransactionById(id);
 }
 
